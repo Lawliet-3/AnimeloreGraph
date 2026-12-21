@@ -8,21 +8,19 @@ Covers:
 - min_confidence filtering is applied before graph conversion
 - KnowledgeExtractor.extract with mocked instructor client
 """
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 from animelore.entity_resolution import AliasResolver
 from animelore.extractor import KnowledgeExtractor
 from animelore.models import (
-    ExtractionResult,
     ExtractedTriplet,
+    ExtractionResult,
     NodeType,
-    Relationship,
     RelationType,
     Universe,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -226,7 +224,7 @@ class TestKnowledgeExtractorMocked:
         extractor.min_confidence = 0.5
         extractor._client = mock_client
 
-        result = extractor.extract("Luffy is a member of the Straw Hat Pirates.", Universe.one_piece)
+        extractor.extract("Luffy is a member of the Straw Hat Pirates.", Universe.one_piece)
 
         # Verify temperature=0.0 was passed
         call_kwargs = mock_client.chat.completions.create.call_args.kwargs
@@ -306,3 +304,151 @@ class TestKnowledgeExtractorMocked:
 
         result = extractor.extract("text", Universe.one_punch_man)
         assert result.universe == Universe.one_punch_man
+
+
+# ---------------------------------------------------------------------------
+# Free providers, chunked extraction, infobox & HeuristicExtractor
+# ---------------------------------------------------------------------------
+
+class TestFreeProvidersAndEnhancedExtraction:
+    def test_resolve_llm_config_free_first_priority(self, monkeypatch):
+        from animelore.llm import LLMProvider, resolve_llm_config
+
+        for key in (
+            "ANIMELORE_LLM_PROVIDER",
+            "ANIMELORE_LLM_BASE_URL",
+            "ANIMELORE_LLM_MODEL",
+            "ANIMELORE_LLM_API_KEY",
+            "GEMINI_API_KEY",
+            "GOOGLE_API_KEY",
+            "GROQ_API_KEY",
+            "OPENROUTER_API_KEY",
+            "HF_TOKEN",
+            "OPENAI_API_KEY",
+        ):
+            monkeypatch.delenv(key, raising=False)
+
+        # No keys -> defaults to local Ollama (free, no key required)
+        cfg = resolve_llm_config()
+        assert cfg.provider == LLMProvider.ollama
+        assert cfg.effective_model("extraction") == "qwen2.5:7b"
+        assert cfg.effective_api_key() == "ollama"
+
+        # OpenAI key alone -> openai
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+        assert resolve_llm_config().provider == LLMProvider.openai
+
+        # Free Gemini key takes priority over OpenAI
+        monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
+        cfg_gem = resolve_llm_config()
+        assert cfg_gem.provider == LLMProvider.gemini
+        assert "generativelanguage" in (cfg_gem.effective_base_url() or "")
+
+        # Explicit provider overrides auto-detection
+        cfg_groq = resolve_llm_config(provider="groq")
+        assert cfg_groq.provider == LLMProvider.groq
+
+        cfg_or = resolve_llm_config(provider="openrouter")
+        assert cfg_or.provider == LLMProvider.openrouter
+        assert cfg_or.effective_instructor_mode() == "md_json"
+
+    def test_heuristic_extractor_all_relations(self):
+        from animelore.extractor import HeuristicExtractor
+
+        extractor = HeuristicExtractor()
+        text = (
+            "Monkey D. Luffy is the captain of the Straw Hat Pirates. "
+            "Monkey D. Luffy allied with Trafalgar Law. "
+            "Monkey D. Luffy fought Donquixote Doflamingo. "
+            "Monkey D. Luffy wields Gomu Gomu no Mi. "
+            "Monkey D. Luffy participated in Marineford War. "
+            "The Marineford War occurred at Marineford."
+        )
+        res = extractor.extract(text, Universe.one_piece)
+        rels = {t.relation for t in res.triplets}
+        assert RelationType.member_of in rels
+        assert RelationType.allied_with in rels
+        assert RelationType.fought in rels
+        assert RelationType.wields in rels
+        assert RelationType.participated_in in rels
+        assert RelationType.occurred_at in rels
+
+    def test_extract_infobox_to_graph(self):
+        from animelore.extractor import extract_infobox_to_graph
+        from animelore.scraper import ScrapedArticle
+
+        article = ScrapedArticle(
+            url="https://onepiece.fandom.com/wiki/Monkey_D._Luffy",
+            title="Monkey D. Luffy",
+            markdown="",
+            infobox={
+                "affiliations": ["Straw Hat Pirates"],
+                "devil fruit": ["Gomu Gomu no Mi"],
+            },
+            aliases=["Straw Hat Luffy"],
+        )
+        nodes, rels = extract_infobox_to_graph(article, Universe.one_piece)
+        node_ids = {n.id for n in nodes}
+        assert "one_piece::monkey_d_luffy" in node_ids
+        assert "one_piece::straw_hat_pirates" in node_ids
+        assert "one_piece::gomu_gomu_no_mi" in node_ids
+        assert {r.relation for r in rels} == {RelationType.member_of, RelationType.wields}
+        luffy = next(n for n in nodes if n.id == "one_piece::monkey_d_luffy")
+        assert "Straw Hat Luffy" in luffy.aliases
+
+    def test_extract_chunks_deduplicates(self):
+        mock_response = MagicMock()
+        mock_response.triplets = [
+            _make_triplet(
+                "Gojo", NodeType.character,
+                RelationType.wields,
+                "Limitless", NodeType.ability,
+                confidence=0.9,
+            )
+        ]
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+
+        extractor = KnowledgeExtractor.__new__(KnowledgeExtractor)
+        extractor.model = "qwen2.5:7b"
+        extractor.min_confidence = 0.5
+        extractor._client = mock_client
+
+        long_text = "# Part 1\n" + ("Gojo uses Limitless. " * 40) + "\n\n# Part 2\nGojo uses Limitless."
+        res = extractor.extract_chunks(long_text, Universe.jujutsu_kaisen, max_tokens=80)
+        assert mock_client.chat.completions.create.call_count >= 2
+        assert len(res.triplets) == 1
+
+    def test_extraction_to_graph_objects_propagates_metadata_and_handles_unicode(self):
+        extractor = KnowledgeExtractor.__new__(KnowledgeExtractor)
+        extractor.model = "qwen2.5:7b"
+        extractor.min_confidence = 0.5
+        extractor._client = None
+
+        result = ExtractionResult(
+            universe=Universe.jujutsu_kaisen,
+            source_text="...",
+            triplets=[
+                ExtractedTriplet(
+                    subject_name="五条悟",
+                    subject_type=NodeType.character,
+                    relation=RelationType.wields,
+                    object_name="Limitless",
+                    object_type=NodeType.ability,
+                    subject_description="Strongest sorcerer",
+                    subject_aliases=["Satoru Gojo"],
+                    evidence="Gojo wields Limitless.",
+                    arc_context="Shibuya",
+                )
+            ],
+        )
+        nodes, rels = extractor.extraction_to_graph_objects(
+            result, source_url="https://example.com/gojo"
+        )
+        assert len(nodes) == 2
+        assert len(rels) == 1
+        assert rels[0].properties["source_url"] == "https://example.com/gojo"
+        assert rels[0].properties["arc_context"] == "Shibuya"
+        char_node = next(n for n in nodes if n.node_type == NodeType.character)
+        assert char_node.description == "Strongest sorcerer"
+        assert char_node.aliases == ["Satoru Gojo"]

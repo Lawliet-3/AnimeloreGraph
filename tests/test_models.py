@@ -15,18 +15,17 @@ from animelore.models import (
     AbilityNode,
     CharacterNode,
     EventNode,
-    ExtractionResult,
     ExtractedTriplet,
+    ExtractionResult,
     FactionNode,
     LocationNode,
     NodeType,
     Relationship,
     RelationType,
     Universe,
-    build_node_id,
     _validate_node_id,
+    build_node_id,
 )
-
 
 # ---------------------------------------------------------------------------
 # build_node_id
@@ -188,7 +187,7 @@ class TestRelationship:
             assert r.relation == rel
 
     def test_properties_stored(self):
-        rel = self._make_rel(
+        self._make_rel(
             "one_piece::luffy", "one_piece::zoro",
             RelationType.allied_with,
         )
@@ -258,3 +257,51 @@ class TestExtractionResult:
                 object_type=NodeType.character,
                 confidence=-0.1,  # < 0.0 — invalid
             )
+
+
+# ---------------------------------------------------------------------------
+# Strict ontology rules, Unicode slugs & BaseNode aliases
+# ---------------------------------------------------------------------------
+
+class TestOntologyAndUnicode:
+    def test_unicode_accent_normalized(self):
+        nid = build_node_id(Universe.one_piece, "Bartholoméw Kúma")
+        assert nid == "one_piece::bartholomew_kuma"
+
+    def test_non_ascii_kanji_fallback_slug(self):
+        nid = build_node_id(Universe.jujutsu_kaisen, "五条悟")
+        assert nid.startswith("jujutsu_kaisen::entity_")
+        assert _validate_node_id(nid) == nid
+        # Deterministic across calls
+        assert build_node_id(Universe.jujutsu_kaisen, "五条悟") == nid
+
+    def test_empty_name_raises(self):
+        with pytest.raises(ValueError, match="empty"):
+            build_node_id(Universe.one_piece, "   ")
+
+    def test_base_node_aliases_on_non_character(self):
+        faction = FactionNode(
+            id="one_piece::straw_hat_pirates",
+            name="Straw Hat Pirates",
+            aliases=["Straw Hats"],
+        )
+        assert faction.aliases == ["Straw Hats"]
+
+    def test_extracted_triplet_ontology_violation_rejected(self):
+        with pytest.raises(ValidationError, match="Ontology violation"):
+            ExtractedTriplet(
+                subject_name="Marineford",
+                subject_type=NodeType.location,
+                relation=RelationType.member_of,
+                object_name="Straw Hat Pirates",
+                object_type=NodeType.faction,
+            )
+
+    def test_validate_ontology_edge_valid_and_invalid(self):
+        from animelore.models import ONTOLOGY_RULES, validate_ontology_edge
+
+        for rel, (src_t, tgt_t) in ONTOLOGY_RULES.items():
+            validate_ontology_edge(src_t, rel, tgt_t)
+
+        with pytest.raises(ValueError, match="Ontology violation"):
+            validate_ontology_edge(NodeType.character, RelationType.occurred_at, NodeType.location)

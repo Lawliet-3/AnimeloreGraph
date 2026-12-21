@@ -19,10 +19,10 @@ import pytest
 
 from animelore.graph_store import GraphStore
 from animelore.models import (
+    AbilityNode,
     CharacterNode,
     EventNode,
     FactionNode,
-    AbilityNode,
     LocationNode,
     NodeType,
     Relationship,
@@ -30,7 +30,6 @@ from animelore.models import (
     Universe,
     build_node_id,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -298,3 +297,126 @@ class TestUniverseStats:
         for u in ["one_piece", "jujutsu_kaisen", "one_punch_man"]:
             assert stats[u]["nodes"] == 0
             assert stats[u]["edges"] == 0
+
+
+# ---------------------------------------------------------------------------
+# Smart merging, ontology enforcement, evidence accumulation & bidirectional traversal
+# ---------------------------------------------------------------------------
+
+class TestEnhancedGraphStore:
+    def test_merge_fills_missing_description_and_unions_aliases(self, store):
+        store.add_node(CharacterNode(id="one_piece::zoro", name="Zoro"))
+        store.add_node(
+            CharacterNode(
+                id="one_piece::zoro",
+                name="Zoro",
+                description="Master swordsman",
+                aliases=["Pirate Hunter"],
+                properties={"bounty": "high", "tags": ["swordsman"]},
+            )
+        )
+        store.add_node(
+            CharacterNode(
+                id="one_piece::zoro",
+                name="Zoro",
+                description="Should not overwrite",
+                aliases=["Pirate Hunter", "Mosshead"],
+                properties={"tags": ["straw_hat"]},
+            )
+        )
+        data = store.get_node("one_piece::zoro")
+        assert data["description"] == "Master swordsman"
+        assert data["aliases"] == ["Pirate Hunter", "Mosshead"]
+        assert data["properties"]["bounty"] == "high"
+        assert data["properties"]["tags"] == ["swordsman", "straw_hat"]
+
+    def test_add_edge_enforces_ontology(self, store):
+        loc = _make_location(Universe.one_piece, "marineford")
+        fac = _make_faction(Universe.one_piece, "marines")
+        store.add_node(loc)
+        store.add_node(fac)
+        rel = Relationship(
+            source_id=loc.id,
+            target_id=fac.id,
+            relation=RelationType.member_of,
+        )
+        with pytest.raises(ValueError, match="Ontology violation"):
+            store.add_edge(rel)
+
+    def test_edge_evidence_accumulates(self, store):
+        a = _make_character(Universe.one_piece, "luffy")
+        b = _make_character(Universe.one_piece, "blackbeard")
+        store.add_node(a)
+        store.add_node(b)
+        store.add_edge(
+            Relationship(
+                source_id=a.id,
+                target_id=b.id,
+                relation=RelationType.fought,
+                properties={"evidence": "First clash at Impel Down.", "source_url": "https://a"},
+            )
+        )
+        store.add_edge(
+            Relationship(
+                source_id=a.id,
+                target_id=b.id,
+                relation=RelationType.fought,
+                properties={"evidence": "Second mention at Jaya.", "source_url": "https://b"},
+            )
+        )
+        edges = store.get_edges(source_id=a.id, target_id=b.id)
+        assert len(edges) == 1
+        props = edges[0]["properties"]
+        assert props["evidence"] == "First clash at Impel Down."
+        assert props["evidence_list"] == [
+            "First clash at Impel Down.",
+            "Second mention at Jaya.",
+        ]
+        assert props["sources"] == ["https://a", "https://b"]
+
+    def test_bfs_subgraph_missing_node_and_bidirectional(self, populated_store):
+        empty = populated_store.bfs_subgraph("one_piece::nobody", max_depth=2)
+        assert empty.node_count == 0
+        assert empty.edge_count == 0
+
+        shp_id = build_node_id(Universe.one_piece, "straw hat pirates")
+        sub_out = populated_store.bfs_subgraph(shp_id, max_depth=1, direction="out")
+        assert sub_out.node_count == 1
+        sub_both = populated_store.bfs_subgraph(shp_id, max_depth=1, direction="both")
+        assert sub_both.has_node(build_node_id(Universe.one_piece, "luffy"))
+
+    def test_multi_hop_undirected(self, populated_store):
+        shp_id = build_node_id(Universe.one_piece, "straw hat pirates")
+        marineford_id = build_node_id(Universe.one_piece, "marineford")
+        assert populated_store.multi_hop_paths(shp_id, marineford_id, max_hops=3) == []
+        paths = populated_store.multi_hop_paths(
+            shp_id, marineford_id, max_hops=3, undirected=True
+        )
+        assert len(paths) >= 1
+
+    def test_load_rejects_cross_universe_edge(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "bad.json"
+            payload = {
+                "nodes": [
+                    {"id": "one_piece::luffy", "node_type": "Character", "name": "Luffy"},
+                    {"id": "jujutsu_kaisen::gojo", "node_type": "Character", "name": "Gojo"},
+                ],
+                "edges": [
+                    {
+                        "source_id": "one_piece::luffy",
+                        "target_id": "jujutsu_kaisen::gojo",
+                        "relation": "FOUGHT",
+                    }
+                ],
+            }
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with pytest.raises(ValueError, match="Cross-universe"):
+                GraphStore.load(path)
+
+    def test_get_node_context_text_includes_facts(self, populated_store):
+        luffy_id = build_node_id(Universe.one_piece, "luffy")
+        ctx = populated_store.get_node_context_text(luffy_id)
+        assert "luffy" in ctx
+        assert "MEMBER_OF" in ctx
+        assert "straw hat pirates" in ctx

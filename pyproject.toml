@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "animelore-graph"
+version = "0.2.0"
+description = "Multi-Universe Anime Lore GraphRAG System with strict ontology enforcement and free/local model support"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "networkx>=3.0",
+    "pydantic>=2.0",
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "markdownify>=0.12",
+    "tiktoken>=0.5",
+]
+
+[project.optional-dependencies]
+llm = [
+    "openai>=1.0",
+    "instructor>=1.0",
+]
+qdrant = [
+    "qdrant-client>=1.7",
+]
+local-embeddings = [
+    "sentence-transformers>=2.2",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+all = [
+    "openai>=1.0",
+    "instructor>=1.0",
+    "qdrant-client>=1.7",
+    "sentence-transformers>=2.2",
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+animelore = "animelore.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["animelore*"]
+
+[tool.setuptools.package-data]
+animelore = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true

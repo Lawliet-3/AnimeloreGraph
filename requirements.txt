@@ -1,18 +1,24 @@
-# Core graph & ML libraries
+# Core graph, schema, scraping & chunking libraries
 networkx>=3.0
 pydantic>=2.0
+requests>=2.31
+beautifulsoup4>=4.12
+markdownify>=0.12
+tiktoken>=0.5
 
-# LLM extraction layer
+# LLM extraction & synthesis layer (supports free/local OpenAI-compatible
+# providers: Ollama, Google Gemini free tier, Groq, OpenRouter, HuggingFace,
+# as well as OpenAI / LM Studio / vLLM)
 openai>=1.0
 instructor>=1.0
 
 # Vector stores (optional backends)
 qdrant-client>=1.7
 
-# Embeddings (optional — for OpenAI embeddings)
-tiktoken>=0.5
+# Local dense embeddings (optional — pure-Python LocalHashEmbedder works with zero extras)
+# sentence-transformers>=2.2
 
-# Scraping + HTML processing
-requests>=2.31
-beautifulsoup4>=4.12
-markdownify>=0.12
+# Development / CI
+pytest>=8.0
+ruff>=0.4
+mypy>=1.10

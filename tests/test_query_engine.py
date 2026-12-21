@@ -22,14 +22,12 @@ from animelore.models import (
     EventNode,
     FactionNode,
     LocationNode,
-    NodeType,
     Relationship,
     RelationType,
     Universe,
     build_node_id,
 )
-from animelore.query_engine import AggregateResult, PathResult, QueryEngine
-
+from animelore.query_engine import PathResult, QueryEngine
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -257,7 +255,8 @@ class TestSemanticSearch:
         for nid, vec in embeddings.items():
             vector_store.upsert(nid, vec)
 
-        embed_fn = lambda text: [1.0, 0.0, 0.0]  # always returns "luffy-like" vector
+        def embed_fn(text):
+            return [1.0, 0.0, 0.0]  # always returns "luffy-like" vector
         engine = QueryEngine(graph_store=gs, vector_store=vector_store, embed_fn=embed_fn)
         return engine
 
@@ -280,7 +279,8 @@ class TestSemanticSearch:
         vector_store.upsert(op_luffy_id, [1.0, 0.0])
         vector_store.upsert(jjk_gojo_id, [0.9, 0.1])
 
-        embed_fn = lambda text: [1.0, 0.0]
+        def embed_fn(text):
+            return [1.0, 0.0]
         engine = QueryEngine(graph_store=gs, vector_store=vector_store, embed_fn=embed_fn)
 
         results = engine.semantic_search("fighter", universe=Universe.one_piece)
@@ -345,3 +345,67 @@ class TestHighlyConnectedNodes:
         top = engine.find_highly_connected_nodes(universe=Universe.one_piece)
         ids = [nid for nid, _ in top]
         assert gojo.id not in ids
+
+
+# ---------------------------------------------------------------------------
+# Filtered edges, undirected paths, bidirectional connections & hybrid retrieval
+# ---------------------------------------------------------------------------
+
+class TestEnhancedQueryEngine:
+    def test_path_edges_respect_relation_filter(self, graph_and_engine):
+        gs, engine = graph_and_engine
+        luffy_id = build_node_id(Universe.one_piece, "luffy")
+        zoro_id = build_node_id(Universe.one_piece, "zoro")
+        gs.add_edge(_rel(luffy_id, zoro_id, RelationType.fought))
+
+        results = engine.find_paths(
+            luffy_id,
+            zoro_id,
+            max_hops=1,
+            relation_filter=[RelationType.allied_with],
+        )
+        assert len(results) == 1
+        assert all(e["relation"] == "ALLIED_WITH" for e in results[0].edges)
+
+    def test_undirected_path_finds_shared_faction(self, graph_and_engine):
+        _gs, engine = graph_and_engine
+        zoro_id = build_node_id(Universe.one_piece, "zoro")
+        gomu_id = build_node_id(Universe.one_piece, "gomu gomu")
+        assert engine.find_paths(zoro_id, gomu_id, max_hops=3) == []
+        paths = engine.find_paths(zoro_id, gomu_id, max_hops=3, undirected=True)
+        assert len(paths) >= 1
+        assert len(paths[0].edges) >= paths[0].hops
+
+    def test_character_connections_direction_both(self, graph_and_engine):
+        _gs, engine = graph_and_engine
+        shp_id = build_node_id(Universe.one_piece, "straw hat pirates")
+        sub_out = engine.get_character_connections(shp_id, depth=1, direction="out")
+        sub_both = engine.get_character_connections(shp_id, depth=1, direction="both")
+        assert len(sub_out["nodes"]) == 1
+        assert len(sub_both["nodes"]) >= 3
+
+    def test_index_graph_and_hybrid_retrieve(self, graph_and_engine):
+        from animelore.embeddings import LocalHashEmbedder
+
+        gs, _ = graph_and_engine
+        vec_store = InMemoryVectorStore()
+        engine = QueryEngine(
+            graph_store=gs,
+            vector_store=vec_store,
+            embed_fn=LocalHashEmbedder(dim=128),
+        )
+        indexed = engine.index_graph(universe=Universe.one_piece)
+        assert indexed == 6
+        assert len(vec_store) == 6
+
+        ctx = engine.hybrid_retrieve(
+            "How is zoro connected to marineford?",
+            universe=Universe.one_piece,
+            top_k=3,
+            hops=2,
+        )
+        assert build_node_id(Universe.one_piece, "zoro") in ctx.seed_nodes
+        assert len(ctx.connecting_paths) >= 1
+        formatted = ctx.format_context()
+        assert "Entities:" in formatted
+        assert "Relationships:" in formatted

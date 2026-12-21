@@ -1,0 +1,520 @@
+{
+  "nodes": [
+    {
+      "id": "one_piece::monkey_d_luffy",
+      "node_type": "Character",
+      "name": "Monkey D. Luffy",
+      "description": "Captain of the Straw Hat Pirates who ate the Gomu Gomu no Mi and aims to become King of the Pirates.",
+      "aliases": ["Luffy", "Straw Hat Luffy", "Straw Hat Captain"],
+      "properties": {"role": "Captain"}
+    },
+    {
+      "id": "one_piece::roronoa_zoro",
+      "node_type": "Character",
+      "name": "Roronoa Zoro",
+      "description": "Master swordsman and combatant of the Straw Hat Pirates who wields the Three-Sword Style.",
+      "aliases": ["Zoro", "Pirate Hunter Zoro"],
+      "properties": {"role": "Combatant"}
+    },
+    {
+      "id": "one_piece::portgas_d_ace",
+      "node_type": "Character",
+      "name": "Portgas D. Ace",
+      "description": "Sworn brother of Luffy and Second Division Commander of the Whitebeard Pirates.",
+      "aliases": ["Ace", "Fire Fist Ace"],
+      "properties": {"role": "Commander"}
+    },
+    {
+      "id": "one_piece::marshall_d_teach",
+      "node_type": "Character",
+      "name": "Marshall D. Teach",
+      "description": "Captain of the Blackbeard Pirates who sparked the events leading to the Marineford War.",
+      "aliases": ["Blackbeard"],
+      "properties": {"role": "Captain"}
+    },
+    {
+      "id": "one_piece::sakazuki",
+      "node_type": "Character",
+      "name": "Sakazuki",
+      "description": "Marine Admiral known as Akainu who fought at Marineford.",
+      "aliases": ["Akainu"],
+      "properties": {"role": "Admiral"}
+    },
+    {
+      "id": "one_piece::straw_hat_pirates",
+      "node_type": "Faction",
+      "name": "Straw Hat Pirates",
+      "description": "Infamous pirate crew founded and captained by Monkey D. Luffy.",
+      "aliases": ["Straw Hats"],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::whitebeard_pirates",
+      "node_type": "Faction",
+      "name": "Whitebeard Pirates",
+      "description": "Legendary pirate crew led by Edward Newgate that assaulted Marineford to rescue Ace.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::marines",
+      "node_type": "Faction",
+      "name": "Marines",
+      "description": "Military sea force serving the World Government.",
+      "aliases": ["Navy"],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::gomu_gomu_no_mi",
+      "node_type": "Ability",
+      "name": "Gomu Gomu no Mi",
+      "description": "Paramecia-type Devil Fruit that grants the user a rubber body.",
+      "aliases": ["Gum-Gum Fruit"],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::santoryu",
+      "node_type": "Ability",
+      "name": "Santoryu",
+      "description": "Three-Sword Style fighting technique mastered by Roronoa Zoro.",
+      "aliases": ["Three-Sword Style"],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::mera_mera_no_mi",
+      "node_type": "Ability",
+      "name": "Mera Mera no Mi",
+      "description": "Logia-type Devil Fruit allowing the user to create and transform into fire.",
+      "aliases": ["Flame-Flame Fruit"],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::marineford_war",
+      "node_type": "Event",
+      "name": "Marineford War",
+      "description": "Massive battle fought at Marineford headquarters over the execution of Portgas D. Ace.",
+      "aliases": ["Summit War", "Battle of Marineford"],
+      "properties": {}
+    },
+    {
+      "id": "one_piece::marineford",
+      "node_type": "Location",
+      "name": "Marineford",
+      "description": "Fortress island that served as the former headquarters of the Marines.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "jujutsu_kaisen::satoru_gojo",
+      "node_type": "Character",
+      "name": "Satoru Gojo",
+      "description": "Special grade jujutsu sorcerer and teacher at Tokyo Jujutsu High wielding Limitless and Six Eyes.",
+      "aliases": ["Gojo Satoru", "The Strongest Sorcerer"],
+      "properties": {"grade": "Special Grade"}
+    },
+    {
+      "id": "jujutsu_kaisen::yuji_itadori",
+      "node_type": "Character",
+      "name": "Yuji Itadori",
+      "description": "Student at Tokyo Jujutsu High who became the vessel for Ryomen Sukuna.",
+      "aliases": ["Itadori Yuji"],
+      "properties": {"grade": "Student"}
+    },
+    {
+      "id": "jujutsu_kaisen::megumi_fushiguro",
+      "node_type": "Character",
+      "name": "Megumi Fushiguro",
+      "description": "First-year student at Tokyo Jujutsu High who wields the Ten Shadows Technique.",
+      "aliases": ["Fushiguro Megumi"],
+      "properties": {"grade": "Grade 2"}
+    },
+    {
+      "id": "jujutsu_kaisen::ryomen_sukuna",
+      "node_type": "Character",
+      "name": "Ryomen Sukuna",
+      "description": "Ancient cursed spirit known as the King of Curses and primary antagonist of the Shibuya Incident.",
+      "aliases": ["Sukuna", "King of Curses"],
+      "properties": {"grade": "Special Grade"}
+    },
+    {
+      "id": "jujutsu_kaisen::tokyo_jujutsu_high",
+      "node_type": "Faction",
+      "name": "Tokyo Jujutsu High",
+      "description": "Premier educational institution training jujutsu sorcerers in Japan.",
+      "aliases": ["Jujutsu High"],
+      "properties": {}
+    },
+    {
+      "id": "jujutsu_kaisen::limitless",
+      "node_type": "Ability",
+      "name": "Limitless",
+      "description": "Inherited Gojo clan cursed technique granting manipulation of space down to the atomic level.",
+      "aliases": ["Infinity", "Mukagen"],
+      "properties": {}
+    },
+    {
+      "id": "jujutsu_kaisen::ten_shadows_technique",
+      "node_type": "Ability",
+      "name": "Ten Shadows Technique",
+      "description": "Inherited Zenin clan technique summoning shikigami using shadows as an intermediary.",
+      "aliases": ["Ten Shadows"],
+      "properties": {}
+    },
+    {
+      "id": "jujutsu_kaisen::malevolent_shrine",
+      "node_type": "Ability",
+      "name": "Malevolent Shrine",
+      "description": "Ryomen Sukuna's open-barrier Domain Expansion unleashing relentless slashing attacks.",
+      "aliases": ["Fukuma Mizushi"],
+      "properties": {}
+    },
+    {
+      "id": "jujutsu_kaisen::shibuya_incident",
+      "node_type": "Event",
+      "name": "Shibuya Incident",
+      "description": "Major Halloween battle in Shibuya resulting in the sealing of Satoru Gojo.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "jujutsu_kaisen::shibuya",
+      "node_type": "Location",
+      "name": "Shibuya",
+      "description": "Bustling Tokyo ward that became the battlefield for the Shibuya Incident.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "one_punch_man::saitama",
+      "node_type": "Character",
+      "name": "Saitama",
+      "description": "Overwhelmingly powerful hero who defeats monsters with a single punch.",
+      "aliases": ["Caped Baldy"],
+      "properties": {"class": "B-Class"}
+    },
+    {
+      "id": "one_punch_man::genos",
+      "node_type": "Character",
+      "name": "Genos",
+      "description": "S-Class cyborg hero and devoted disciple of Saitama.",
+      "aliases": ["Demon Cyborg"],
+      "properties": {"class": "S-Class"}
+    },
+    {
+      "id": "one_punch_man::boros",
+      "node_type": "Character",
+      "name": "Boros",
+      "description": "Alien conqueror and leader of the Dark Matter Thieves who invaded A-City.",
+      "aliases": ["Lord Boros"],
+      "properties": {"threat": "Dragon"}
+    },
+    {
+      "id": "one_punch_man::hero_association",
+      "node_type": "Faction",
+      "name": "Hero Association",
+      "description": "Organization created to register and dispatch heroes to defend humanity from monsters.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "one_punch_man::dark_matter_thieves",
+      "node_type": "Faction",
+      "name": "Dark Matter Thieves",
+      "description": "Interstellar pirate crew commanded by Lord Boros.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "one_punch_man::serious_punch",
+      "node_type": "Ability",
+      "name": "Serious Punch",
+      "description": "Saitama's devastating shockwave punch capable of splitting clouds across the planet.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "one_punch_man::incinerate",
+      "node_type": "Ability",
+      "name": "Incinerate",
+      "description": "High-temperature plasma cannon attack fired from Genos's cybernetic palms.",
+      "aliases": [],
+      "properties": {}
+    },
+    {
+      "id": "one_punch_man::dark_matter_invasion",
+      "node_type": "Event",
+      "name": "Dark Matter Invasion",
+      "description": "Alien assault that destroyed most of A-City and climaxed in Saitama's duel with Boros.",
+      "aliases": ["Boros Invasion"],
+      "properties": {}
+    },
+    {
+      "id": "one_punch_man::a_city",
+      "node_type": "Location",
+      "name": "A-City",
+      "description": "Metropolis that housed the Hero Association headquarters before the Dark Matter Invasion.",
+      "aliases": ["City A"],
+      "properties": {}
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "one_piece::monkey_d_luffy",
+      "target_id": "one_piece::straw_hat_pirates",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Monkey D. Luffy is the captain of the Straw Hat Pirates."}
+    },
+    {
+      "source_id": "one_piece::roronoa_zoro",
+      "target_id": "one_piece::straw_hat_pirates",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Roronoa Zoro is the swordsman of the Straw Hat Pirates."}
+    },
+    {
+      "source_id": "one_piece::portgas_d_ace",
+      "target_id": "one_piece::whitebeard_pirates",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Portgas D. Ace served as a commander of the Whitebeard Pirates."}
+    },
+    {
+      "source_id": "one_piece::sakazuki",
+      "target_id": "one_piece::marines",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Admiral Sakazuki fights for the Marines."}
+    },
+    {
+      "source_id": "one_piece::monkey_d_luffy",
+      "target_id": "one_piece::roronoa_zoro",
+      "relation": "ALLIED_WITH",
+      "properties": {"confidence": 1.0, "evidence": "Luffy and Zoro are founding allies in the Straw Hat Pirates."}
+    },
+    {
+      "source_id": "one_piece::monkey_d_luffy",
+      "target_id": "one_piece::portgas_d_ace",
+      "relation": "ALLIED_WITH",
+      "properties": {"confidence": 1.0, "evidence": "Luffy risked everything to rescue his sworn brother Ace."}
+    },
+    {
+      "source_id": "one_piece::monkey_d_luffy",
+      "target_id": "one_piece::marshall_d_teach",
+      "relation": "FOUGHT",
+      "properties": {"confidence": 0.95, "evidence": "Luffy clashed with Blackbeard inside Impel Down."}
+    },
+    {
+      "source_id": "one_piece::portgas_d_ace",
+      "target_id": "one_piece::marshall_d_teach",
+      "relation": "FOUGHT",
+      "properties": {"confidence": 1.0, "evidence": "Ace fought Blackbeard on Banaro Island."}
+    },
+    {
+      "source_id": "one_piece::portgas_d_ace",
+      "target_id": "one_piece::sakazuki",
+      "relation": "FOUGHT",
+      "properties": {"confidence": 1.0, "evidence": "Ace confronted Admiral Sakazuki during the Marineford War."}
+    },
+    {
+      "source_id": "one_piece::monkey_d_luffy",
+      "target_id": "one_piece::gomu_gomu_no_mi",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Luffy ate the Gomu Gomu no Mi and gained rubber powers."}
+    },
+    {
+      "source_id": "one_piece::roronoa_zoro",
+      "target_id": "one_piece::santoryu",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Zoro masters the Three-Sword Style, Santoryu."}
+    },
+    {
+      "source_id": "one_piece::portgas_d_ace",
+      "target_id": "one_piece::mera_mera_no_mi",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Ace wielded the flame powers of the Mera Mera no Mi."}
+    },
+    {
+      "source_id": "one_piece::monkey_d_luffy",
+      "target_id": "one_piece::marineford_war",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Luffy infiltrated the Marineford War to save Ace."}
+    },
+    {
+      "source_id": "one_piece::portgas_d_ace",
+      "target_id": "one_piece::marineford_war",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Portgas D. Ace was at the center of the Marineford War."}
+    },
+    {
+      "source_id": "one_piece::sakazuki",
+      "target_id": "one_piece::marineford_war",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Sakazuki led frontline Marine attacks in the Marineford War."}
+    },
+    {
+      "source_id": "one_piece::marshall_d_teach",
+      "target_id": "one_piece::marineford_war",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Blackbeard arrived during the climax of the Marineford War."}
+    },
+    {
+      "source_id": "one_piece::marineford_war",
+      "target_id": "one_piece::marineford",
+      "relation": "OCCURRED_AT",
+      "properties": {"confidence": 1.0, "evidence": "The Marineford War occurred at Marineford headquarters."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::satoru_gojo",
+      "target_id": "jujutsu_kaisen::tokyo_jujutsu_high",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Satoru Gojo teaches at Tokyo Jujutsu High."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::yuji_itadori",
+      "target_id": "jujutsu_kaisen::tokyo_jujutsu_high",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Yuji Itadori is a student at Tokyo Jujutsu High."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::megumi_fushiguro",
+      "target_id": "jujutsu_kaisen::tokyo_jujutsu_high",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Megumi Fushiguro attends Tokyo Jujutsu High."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::yuji_itadori",
+      "target_id": "jujutsu_kaisen::megumi_fushiguro",
+      "relation": "ALLIED_WITH",
+      "properties": {"confidence": 1.0, "evidence": "Yuji Itadori and Megumi Fushiguro fight together as allies."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::satoru_gojo",
+      "target_id": "jujutsu_kaisen::yuji_itadori",
+      "relation": "ALLIED_WITH",
+      "properties": {"confidence": 1.0, "evidence": "Gojo mentored and protected Yuji Itadori."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::satoru_gojo",
+      "target_id": "jujutsu_kaisen::ryomen_sukuna",
+      "relation": "FOUGHT",
+      "properties": {"confidence": 1.0, "evidence": "Satoru Gojo fought Ryomen Sukuna."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::megumi_fushiguro",
+      "target_id": "jujutsu_kaisen::ryomen_sukuna",
+      "relation": "FOUGHT",
+      "properties": {"confidence": 1.0, "evidence": "Megumi clashed with Ryomen Sukuna at the juvenile detention center."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::satoru_gojo",
+      "target_id": "jujutsu_kaisen::limitless",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Satoru Gojo wields the Limitless technique."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::megumi_fushiguro",
+      "target_id": "jujutsu_kaisen::ten_shadows_technique",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Megumi Fushiguro uses the Ten Shadows Technique."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::ryomen_sukuna",
+      "target_id": "jujutsu_kaisen::malevolent_shrine",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Ryomen Sukuna unleashes Malevolent Shrine."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::satoru_gojo",
+      "target_id": "jujutsu_kaisen::shibuya_incident",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Satoru Gojo fought in the Shibuya Incident before being sealed."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::yuji_itadori",
+      "target_id": "jujutsu_kaisen::shibuya_incident",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Yuji Itadori participated in the Shibuya Incident."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::megumi_fushiguro",
+      "target_id": "jujutsu_kaisen::shibuya_incident",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Megumi Fushiguro fought in the Shibuya Incident."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::ryomen_sukuna",
+      "target_id": "jujutsu_kaisen::shibuya_incident",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Sukuna rampaged during the Shibuya Incident."}
+    },
+    {
+      "source_id": "jujutsu_kaisen::shibuya_incident",
+      "target_id": "jujutsu_kaisen::shibuya",
+      "relation": "OCCURRED_AT",
+      "properties": {"confidence": 1.0, "evidence": "The Shibuya Incident occurred at Shibuya."}
+    },
+    {
+      "source_id": "one_punch_man::saitama",
+      "target_id": "one_punch_man::hero_association",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Saitama joined the Hero Association."}
+    },
+    {
+      "source_id": "one_punch_man::genos",
+      "target_id": "one_punch_man::hero_association",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Genos is an S-Class member of the Hero Association."}
+    },
+    {
+      "source_id": "one_punch_man::boros",
+      "target_id": "one_punch_man::dark_matter_thieves",
+      "relation": "MEMBER_OF",
+      "properties": {"confidence": 1.0, "evidence": "Boros commands the Dark Matter Thieves."}
+    },
+    {
+      "source_id": "one_punch_man::saitama",
+      "target_id": "one_punch_man::genos",
+      "relation": "ALLIED_WITH",
+      "properties": {"confidence": 1.0, "evidence": "Saitama and Genos are master-disciple allies."}
+    },
+    {
+      "source_id": "one_punch_man::saitama",
+      "target_id": "one_punch_man::boros",
+      "relation": "FOUGHT",
+      "properties": {"confidence": 1.0, "evidence": "Saitama defeated Boros aboard the Dark Matter ship."}
+    },
+    {
+      "source_id": "one_punch_man::saitama",
+      "target_id": "one_punch_man::serious_punch",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Saitama used Serious Punch against Boros."}
+    },
+    {
+      "source_id": "one_punch_man::genos",
+      "target_id": "one_punch_man::incinerate",
+      "relation": "WIELDS",
+      "properties": {"confidence": 1.0, "evidence": "Genos wields the Incinerate cannon attack."}
+    },
+    {
+      "source_id": "one_punch_man::saitama",
+      "target_id": "one_punch_man::dark_matter_invasion",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Saitama stopped the Dark Matter Invasion."}
+    },
+    {
+      "source_id": "one_punch_man::genos",
+      "target_id": "one_punch_man::dark_matter_invasion",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Genos participated in defending against the Dark Matter Invasion."}
+    },
+    {
+      "source_id": "one_punch_man::boros",
+      "target_id": "one_punch_man::dark_matter_invasion",
+      "relation": "PARTICIPATED_IN",
+      "properties": {"confidence": 1.0, "evidence": "Boros led the Dark Matter Invasion."}
+    },
+    {
+      "source_id": "one_punch_man::dark_matter_invasion",
+      "target_id": "one_punch_man::a_city",
+      "relation": "OCCURRED_AT",
+      "properties": {"confidence": 1.0, "evidence": "The Dark Matter Invasion occurred at A-City."}
+    }
+  ]
+}
